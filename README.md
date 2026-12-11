@@ -33,7 +33,4 @@ python -m pytest -q                          # run the tests
 | `app.py` | Streamlit dashboard |
 | `tests/` | unit tests and simulated failures |
 
-## Use of AI
 
-Claude (Anthropic) was used, as allowed by the course lecturer, to help draft code, tests and
-the report from the approved proposal. The author reviewed, ran and tested all code.
