@@ -53,19 +53,22 @@ st.subheader("Current status")
 status = latest[["key", "value", "unit", "ts"]].copy()
 status["state"] = [thresholds[k].classify(v).name if k in thresholds else "-"
                    for k, v in zip(status["key"], status["value"])]
-st.dataframe(status, hide_index=True, use_container_width=True)
+st.dataframe(status, hide_index=True, width="stretch")
 
 st.subheader("Disk exhaustion forecast")
 disk = history[history["key"] == "host.disk_percent"]
 fc = analyzer.forecast(disk, limit=thresholds["host.disk_percent"].critical)
-if fc and fc.eta:
+if fc and fc.current >= fc.limit:
+    st.error(f"Disk is already at {fc.current:.1f}%, above the {fc.limit:.0f}% critical limit.")
+elif fc and fc.eta:
     st.warning(f"Disk is growing {fc.slope_per_hour * 24:.2f} points/day and is expected to reach "
                f"{fc.limit:.0f}% around **{fc.eta:%Y-%m-%d %H:%M}** ({fc.hours_left / 24:.1f} days).")
 elif fc:
     st.success("Disk usage is not trending upwards.")
 
 st.subheader("History and anomalies")
-key = st.selectbox("Series", sorted(history["key"].unique()))
+keys = sorted(history["key"].unique())
+key = st.selectbox("Series", keys, index=keys.index("mail.queue_length") if "mail.queue_length" in keys else 0)
 series = history[history["key"] == key]
 found = analyzer.anomalies(series)
 fig = px.line(series, x="ts", y="value", title=key)
@@ -75,10 +78,10 @@ if not found.empty:
 if key in thresholds:
     fig.add_hline(y=thresholds[key].warning, line_dash="dot", line_color="orange")
     fig.add_hline(y=thresholds[key].critical, line_dash="dot", line_color="red")
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
 st.caption(f"{len(found)} anomalous point(s) at |z| > {z_limit}")
 
 st.subheader("Recent alerts")
 alerts = storage.recent_alerts()
 st.dataframe(alerts if not alerts.empty else pd.DataFrame({"info": ["No alerts"]}),
-             hide_index=True, use_container_width=True)
+             hide_index=True, width="stretch")

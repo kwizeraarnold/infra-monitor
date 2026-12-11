@@ -5,6 +5,10 @@ It collects host, service, mail-queue and backup metrics, stores them in SQLite,
 anomalies with a rolling z-score, forecasts when disk will fill, combines everything into
 one health score and shows it on a Streamlit dashboard with alerts.
 
+![Dashboard](docs/dashboard_top.png)
+
+![Anomalies](docs/dashboard_chart.png)
+
 ## Run
 
 ```bash
