@@ -1,0 +1,6 @@
+psutil>=5.9
+pandas>=2.0
+numpy>=1.26
+streamlit>=1.30
+plotly>=5.0
+pytest>=8.0
